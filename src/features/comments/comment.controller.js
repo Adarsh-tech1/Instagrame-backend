@@ -1,0 +1,44 @@
+const CommentModel = require("../../models/comment.model");
+const asyncHandler = require("../../utils/asyncHandler");
+const CustomError = require("../../utils/CustomError");
+
+const getPostCommentsController = asyncHandler(async (req, res) => {
+  let postId = req.params.postId;
+
+  if (!postId) throw new CustomError("post id is not found", 400);
+
+  let comments = await CommentModel.find({ post_id: postId });
+
+  return res.status(201).json({
+    message: "Comments fetched",
+    success: true,
+    comments,
+  });
+});
+
+const createCommentController = asyncHandler(async (req, res) => {
+  let postId = req.params.postId;
+
+  if (!postId) throw new CustomError("postId not found", 400);
+
+  let { text } = req.body;
+
+  if (!text) throw new CustomError("Id not found", 400);
+
+  let newComment = await CommentModel.create({
+    user_id: req.user._id,
+    post_id: postId,
+    text,
+  });
+
+  return res.status(201).json({
+    message: "Comment Posted",
+    success: true,
+    comment: newComment,
+  });
+});
+
+module.exports = {
+  getPostCommentsController,
+  createCommentController,
+};
